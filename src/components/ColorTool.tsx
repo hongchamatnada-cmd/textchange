@@ -8,7 +8,7 @@ async function copyText(value:string){try{await navigator.clipboard.writeText(va
 export default function ColorTool(){
  const categories=["전체",...Object.keys(COLOR_DATA)];
  const [category,setCategory]=useState("원색"),[query,setQuery]=useState(""),[sort,setSort]=useState("rainbow");
- const [background,setBackground]=useState("#f7f7f5"),[chats,setChats]=useState<Chat[]>([{id:1,name:"noname",color:"#ffffff"},{id:2,name:"noname",color:"#ffffff"}]);
+ const [background,setBackground]=useState("#ffffff"),[chats,setChats]=useState<Chat[]>([{id:1,name:"noname",color:"#ffffff"},{id:2,name:"noname",color:"#ffffff"}]);
  const [active,setActive]=useState(1),[customHex,setCustomHex]=useState("#ffffff"),[hint,setHint]=useState(""),[toast,setToast]=useState("");
  const rows=useMemo(()=>{const source=category==="전체"?Object.entries(COLOR_DATA).flatMap(([group,items])=>items.map(([name,hex])=>({name,hex,group}))):(COLOR_DATA[category]||[]).map(([name,hex])=>({name,hex,group:category}));const list=source.filter(x=>x.name.toLowerCase().includes(query.trim().toLowerCase())||x.hex.toLowerCase().includes(query.trim().toLowerCase()));if(sort==="rainbow")list.sort((a,b)=>{const ca=colorOrder(a.hex),cb=colorOrder(b.hex);if(ca.h<0&&cb.h>=0)return 1;if(cb.h<0&&ca.h>=0)return -1;if(ca.h<0&&cb.h<0)return cb.l-ca.l;return ca.h-cb.h||cb.l-ca.l;});if(sort==="name")list.sort((a,b)=>a.name.localeCompare(b.name,"ja"));if(sort==="hex")list.sort((a,b)=>a.hex.localeCompare(b.hex));return list;},[category,query,sort]);
  const updateChat=(id:number,patch:Partial<Chat>)=>setChats(old=>old.map(c=>c.id===id?{...c,...patch}:c));
@@ -33,7 +33,7 @@ export default function ColorTool(){
     </section>
     <section className="tool-panel preview-panel">
      <div className="panel-heading"><b>채팅 미리보기</b><span>이름 색상과 배경을 확인해 보세요.</span></div>
-     <label className="background-picker">미리보기 배경색<input type="color" value={background} onChange={e=>setBackground(e.target.value)}/><code>{background.toUpperCase()}</code></label>
+     <label className="background-picker">미리보기 배경색<select value={background} onChange={e=>setBackground(e.target.value)}><option value="#ffffff">#FFFFFF · 화이트</option><option value="#424242">#424242</option><option value="#2a2a2a">#2A2A2A · 코코포리아 룸</option></select></label>
      <div className="chat-preview" style={{background}}>{chats.map((chat,i)=><div className="preview-chat" key={chat.id}>{i>0&&<div className="preview-divider"/>}<div className="preview-row"><span className="preview-avatar"/><div className="preview-lines"><div className="preview-name"><b style={{color:chat.color}}>{chat.name||"noname"}</b><span> · 미리보기</span></div><div className="preview-message-line"><span style={{color:contrastColor(background)}}>채팅 내용입니다.</span><button onClick={()=>notify(chat.color)}>코드 복사하기</button></div></div></div></div>)}</div>
     </section>
    </div>
