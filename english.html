@@ -26,7 +26,7 @@ h1{font-size:clamp(34px,6vw,54px);letter-spacing:-.065em;line-height:1.08;margin
 .output-panel{padding:20px;min-height:620px;display:flex;flex-direction:column}
 .output-panel .output{font-size:clamp(20px,2.2vw,28px);flex:1;min-height:220px;padding:20px 4px;white-space:pre-wrap}
 .output-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:14px}
-.symbol-panel{margin-top:14px;padding:16px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.symbol-panel{margin:0 0 14px;padding:16px 18px;display:block}.symbol-panel .field-head{margin-bottom:12px}.symbol-options{display:flex;gap:8px;flex-wrap:wrap;max-height:190px;overflow:auto}.symbol-option{min-width:38px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;font-size:19px;padding:5px 9px}
 .symbol-options{display:flex;gap:7px;flex-wrap:wrap}
 .symbol-option{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:7px 11px;color:var(--ink);font-size:13px}
 .symbol-option.active{background:var(--soft);border-color:var(--ink)}
@@ -51,20 +51,244 @@ footer{display:none}
 <div class="wrap">
 <header><div class="brand">코코포리아 꾸미기 올인원</div><nav class="nav"><a href="./index.html">홈</a><a class="active" href="./english.html">영문 변환</a><a href="./hanja.html">한자 깨짐</a><a href="./special.html">특수문자</a><a href="./color.html">색상 코드</a></nav></header>
 <main>
-<section class="panel symbol-panel" aria-label="기호 선택">
-<span class="field-label">기호 선택</span>
+<section class="panel symbol-panel" aria-label="特수문자 삽입">
+<div class="field-head"><span class="field-label">특수문자 삽입</span><span class="count">기호를 선택하면 변환 결과에 적용됩니다.</span></div>
 <div class="symbol-options" id="symbolOptions">
 <button class="symbol-option active" data-symbol="none" type="button">없음</button>
-<button class="symbol-option" data-symbol="()" type="button">( )</button>
-<button class="symbol-option" data-symbol="[]" type="button">[ ]</button>
-<button class="symbol-option" data-symbol="{}" type="button">{ }</button>
-<button class="symbol-option" data-symbol="「」" type="button">「 」</button>
-<button class="symbol-option" data-symbol="『』" type="button">『 』</button>
-<button class="symbol-option" data-symbol="【】" type="button">【 】</button>
-<button class="symbol-option" data-symbol="〈〉" type="button">〈 〉</button>
-<button class="symbol-option" data-symbol="《》" type="button">《 》</button>
-<button class="symbol-option" data-symbol="“”" type="button">“ ”</button>
-<button class="symbol-option" data-symbol="‘’" type="button">‘ ’</button>
+<button class="symbol-option" data-symbol="《》" type="button">《》</button>
+<button class="symbol-option" data-symbol="「」" type="button">「」</button>
+<button class="symbol-option" data-symbol="『』" type="button">『』</button>
+<button class="symbol-option" data-symbol="【】" type="button">【】</button>
+<button class="symbol-option" data-symbol="〔〕" type="button">〔〕</button>
+<button class="symbol-option" data-symbol="〖〗" type="button">〖〗</button>
+<button class="symbol-option" data-symbol="〘〙" type="button">〘〙</button>
+<button class="symbol-option" data-symbol="〚〛" type="button">〚〛</button>
+<button class="symbol-option" data-symbol="·" type="button">·</button>
+<button class="symbol-option" data-symbol="•" type="button">•</button>
+<button class="symbol-option" data-symbol="◦" type="button">◦</button>
+<button class="symbol-option" data-symbol="▪︎" type="button">▪︎</button>
+<button class="symbol-option" data-symbol="▫︎" type="button">▫︎</button>
+<button class="symbol-option" data-symbol="○" type="button">○</button>
+<button class="symbol-option" data-symbol="✖" type="button">✖</button>
+<button class="symbol-option" data-symbol="✦" type="button">✦</button>
+<button class="symbol-option" data-symbol="⯎" type="button">⯎</button>
+<button class="symbol-option" data-symbol="⯌" type="button">⯌</button>
+<button class="symbol-option" data-symbol="⟡" type="button">⟡</button>
+<button class="symbol-option" data-symbol="✧" type="button">✧</button>
+<button class="symbol-option" data-symbol="🞷" type="button">🞷</button>
+<button class="symbol-option" data-symbol="✤" type="button">✤</button>
+<button class="symbol-option" data-symbol="✢" type="button">✢</button>
+<button class="symbol-option" data-symbol="☀︎" type="button">☀︎</button>
+<button class="symbol-option" data-symbol="☁︎" type="button">☁︎</button>
+<button class="symbol-option" data-symbol="✉" type="button">✉</button>
+<button class="symbol-option" data-symbol="✎" type="button">✎</button>
+<button class="symbol-option" data-symbol="✏" type="button">✏</button>
+<button class="symbol-option" data-symbol="✐" type="button">✐</button>
+<button class="symbol-option" data-symbol="✑" type="button">✑</button>
+<button class="symbol-option" data-symbol="✒" type="button">✒</button>
+<button class="symbol-option" data-symbol="⅏" type="button">⅏</button>
+<button class="symbol-option" data-symbol="⚑" type="button">⚑</button>
+<button class="symbol-option" data-symbol="⚐" type="button">⚐</button>
+<button class="symbol-option" data-symbol="¿" type="button">¿</button>
+<button class="symbol-option" data-symbol="♔" type="button">♔</button>
+<button class="symbol-option" data-symbol="♕" type="button">♕</button>
+<button class="symbol-option" data-symbol="♖" type="button">♖</button>
+<button class="symbol-option" data-symbol="♗" type="button">♗</button>
+<button class="symbol-option" data-symbol="♘" type="button">♘</button>
+<button class="symbol-option" data-symbol="♙" type="button">♙</button>
+<button class="symbol-option" data-symbol="♚" type="button">♚</button>
+<button class="symbol-option" data-symbol="♛" type="button">♛</button>
+<button class="symbol-option" data-symbol="♜" type="button">♜</button>
+<button class="symbol-option" data-symbol="♝" type="button">♝</button>
+<button class="symbol-option" data-symbol="♞" type="button">♞</button>
+<button class="symbol-option" data-symbol="♟︎" type="button">♟︎</button>
+<button class="symbol-option" data-symbol="♻" type="button">♻</button>
+<button class="symbol-option" data-symbol="♺" type="button">♺</button>
+<button class="symbol-option" data-symbol="⚠" type="button">⚠</button>
+<button class="symbol-option" data-symbol="🃑" type="button">🃑</button>
+<button class="symbol-option" data-symbol="❒" type="button">❒</button>
+<button class="symbol-option" data-symbol="⚄" type="button">⚄</button>
+<button class="symbol-option" data-symbol="〈〉" type="button">〈〉</button>
+<button class="symbol-option" data-symbol="⌈⌉" type="button">⌈⌉</button>
+<button class="symbol-option" data-symbol="⌊⌋" type="button">⌊⌋</button>
+<button class="symbol-option" data-symbol="⟨⟩" type="button">⟨⟩</button>
+<button class="symbol-option" data-symbol="⟪⟫" type="button">⟪⟫</button>
+<button class="symbol-option" data-symbol="❨❩" type="button">❨❩</button>
+<button class="symbol-option" data-symbol="❪❫" type="button">❪❫</button>
+<button class="symbol-option" data-symbol="❮❯" type="button">❮❯</button>
+<button class="symbol-option" data-symbol="❰❱" type="button">❰❱</button>
+<button class="symbol-option" data-symbol="❲❳" type="button">❲❳</button>
+<button class="symbol-option" data-symbol="❴❵" type="button">❴❵</button>
+<button class="symbol-option" data-symbol="［］" type="button">［］</button>
+<button class="symbol-option" data-symbol="｛｝" type="button">｛｝</button>
+<button class="symbol-option" data-symbol="（）" type="button">（）</button>
+<button class="symbol-option" data-symbol="☆" type="button">☆</button>
+<button class="symbol-option" data-symbol="★" type="button">★</button>
+<button class="symbol-option" data-symbol="✩" type="button">✩</button>
+<button class="symbol-option" data-symbol="✪" type="button">✪</button>
+<button class="symbol-option" data-symbol="✫" type="button">✫</button>
+<button class="symbol-option" data-symbol="✬" type="button">✬</button>
+<button class="symbol-option" data-symbol="✭" type="button">✭</button>
+<button class="symbol-option" data-symbol="✮" type="button">✮</button>
+<button class="symbol-option" data-symbol="✯" type="button">✯</button>
+<button class="symbol-option" data-symbol="✰" type="button">✰</button>
+<button class="symbol-option" data-symbol="✵" type="button">✵</button>
+<button class="symbol-option" data-symbol="✶" type="button">✶</button>
+<button class="symbol-option" data-symbol="✷" type="button">✷</button>
+<button class="symbol-option" data-symbol="✸" type="button">✸</button>
+<button class="symbol-option" data-symbol="✹" type="button">✹</button>
+<button class="symbol-option" data-symbol="✺" type="button">✺</button>
+<button class="symbol-option" data-symbol="✻" type="button">✻</button>
+<button class="symbol-option" data-symbol="✼" type="button">✼</button>
+<button class="symbol-option" data-symbol="✽" type="button">✽</button>
+<button class="symbol-option" data-symbol="✾" type="button">✾</button>
+<button class="symbol-option" data-symbol="✿" type="button">✿</button>
+<button class="symbol-option" data-symbol="❀" type="button">❀</button>
+<button class="symbol-option" data-symbol="❁" type="button">❁</button>
+<button class="symbol-option" data-symbol="❂" type="button">❂</button>
+<button class="symbol-option" data-symbol="❃" type="button">❃</button>
+<button class="symbol-option" data-symbol="❄" type="button">❄</button>
+<button class="symbol-option" data-symbol="❅" type="button">❅</button>
+<button class="symbol-option" data-symbol="❆" type="button">❆</button>
+<button class="symbol-option" data-symbol="❇" type="button">❇</button>
+<button class="symbol-option" data-symbol="❈" type="button">❈</button>
+<button class="symbol-option" data-symbol="❉" type="button">❉</button>
+<button class="symbol-option" data-symbol="❊" type="button">❊</button>
+<button class="symbol-option" data-symbol="❋" type="button">❋</button>
+<button class="symbol-option" data-symbol="☽" type="button">☽</button>
+<button class="symbol-option" data-symbol="☾" type="button">☾</button>
+<button class="symbol-option" data-symbol="☼" type="button">☼</button>
+<button class="symbol-option" data-symbol="☄" type="button">☄</button>
+<button class="symbol-option" data-symbol="♡" type="button">♡</button>
+<button class="symbol-option" data-symbol="♥" type="button">♥</button>
+<button class="symbol-option" data-symbol="❥" type="button">❥</button>
+<button class="symbol-option" data-symbol="ღ" type="button">ღ</button>
+<button class="symbol-option" data-symbol="♩" type="button">♩</button>
+<button class="symbol-option" data-symbol="♪" type="button">♪</button>
+<button class="symbol-option" data-symbol="♫" type="button">♫</button>
+<button class="symbol-option" data-symbol="♬" type="button">♬</button>
+<button class="symbol-option" data-symbol="†" type="button">†</button>
+<button class="symbol-option" data-symbol="‡" type="button">‡</button>
+<button class="symbol-option" data-symbol="✝" type="button">✝</button>
+<button class="symbol-option" data-symbol="☯" type="button">☯</button>
+<button class="symbol-option" data-symbol="∞" type="button">∞</button>
+<button class="symbol-option" data-symbol="●" type="button">●</button>
+<button class="symbol-option" data-symbol="◉" type="button">◉</button>
+<button class="symbol-option" data-symbol="◎" type="button">◎</button>
+<button class="symbol-option" data-symbol="◌" type="button">◌</button>
+<button class="symbol-option" data-symbol="◍" type="button">◍</button>
+<button class="symbol-option" data-symbol="◐" type="button">◐</button>
+<button class="symbol-option" data-symbol="◑" type="button">◑</button>
+<button class="symbol-option" data-symbol="◒" type="button">◒</button>
+<button class="symbol-option" data-symbol="◓" type="button">◓</button>
+<button class="symbol-option" data-symbol="◔" type="button">◔</button>
+<button class="symbol-option" data-symbol="◕" type="button">◕</button>
+<button class="symbol-option" data-symbol="◯" type="button">◯</button>
+<button class="symbol-option" data-symbol="◴" type="button">◴</button>
+<button class="symbol-option" data-symbol="◵" type="button">◵</button>
+<button class="symbol-option" data-symbol="◶" type="button">◶</button>
+<button class="symbol-option" data-symbol="◷" type="button">◷</button>
+<button class="symbol-option" data-symbol="■" type="button">■</button>
+<button class="symbol-option" data-symbol="□" type="button">□</button>
+<button class="symbol-option" data-symbol="▣" type="button">▣</button>
+<button class="symbol-option" data-symbol="▤" type="button">▤</button>
+<button class="symbol-option" data-symbol="▥" type="button">▥</button>
+<button class="symbol-option" data-symbol="▦" type="button">▦</button>
+<button class="symbol-option" data-symbol="▧" type="button">▧</button>
+<button class="symbol-option" data-symbol="▨" type="button">▨</button>
+<button class="symbol-option" data-symbol="▩" type="button">▩</button>
+<button class="symbol-option" data-symbol="▪" type="button">▪</button>
+<button class="symbol-option" data-symbol="▫" type="button">▫</button>
+<button class="symbol-option" data-symbol="◆" type="button">◆</button>
+<button class="symbol-option" data-symbol="◇" type="button">◇</button>
+<button class="symbol-option" data-symbol="◈" type="button">◈</button>
+<button class="symbol-option" data-symbol="◊" type="button">◊</button>
+<button class="symbol-option" data-symbol="▲" type="button">▲</button>
+<button class="symbol-option" data-symbol="△" type="button">△</button>
+<button class="symbol-option" data-symbol="▼" type="button">▼</button>
+<button class="symbol-option" data-symbol="▽" type="button">▽</button>
+<button class="symbol-option" data-symbol="◀" type="button">◀</button>
+<button class="symbol-option" data-symbol="◁" type="button">◁</button>
+<button class="symbol-option" data-symbol="▶" type="button">▶</button>
+<button class="symbol-option" data-symbol="▷" type="button">▷</button>
+<button class="symbol-option" data-symbol="◢" type="button">◢</button>
+<button class="symbol-option" data-symbol="◣" type="button">◣</button>
+<button class="symbol-option" data-symbol="◤" type="button">◤</button>
+<button class="symbol-option" data-symbol="◥" type="button">◥</button>
+<button class="symbol-option" data-symbol="▰" type="button">▰</button>
+<button class="symbol-option" data-symbol="▱" type="button">▱</button>
+<button class="symbol-option" data-symbol="✓" type="button">✓</button>
+<button class="symbol-option" data-symbol="✔" type="button">✔</button>
+<button class="symbol-option" data-symbol="✕" type="button">✕</button>
+<button class="symbol-option" data-symbol="✗" type="button">✗</button>
+<button class="symbol-option" data-symbol="←" type="button">←</button>
+<button class="symbol-option" data-symbol="↑" type="button">↑</button>
+<button class="symbol-option" data-symbol="→" type="button">→</button>
+<button class="symbol-option" data-symbol="↓" type="button">↓</button>
+<button class="symbol-option" data-symbol="↔" type="button">↔</button>
+<button class="symbol-option" data-symbol="↕" type="button">↕</button>
+<button class="symbol-option" data-symbol="↖" type="button">↖</button>
+<button class="symbol-option" data-symbol="↗" type="button">↗</button>
+<button class="symbol-option" data-symbol="↘" type="button">↘</button>
+<button class="symbol-option" data-symbol="↙" type="button">↙</button>
+<button class="symbol-option" data-symbol="↩" type="button">↩</button>
+<button class="symbol-option" data-symbol="↪" type="button">↪</button>
+<button class="symbol-option" data-symbol="↰" type="button">↰</button>
+<button class="symbol-option" data-symbol="↱" type="button">↱</button>
+<button class="symbol-option" data-symbol="↲" type="button">↲</button>
+<button class="symbol-option" data-symbol="↳" type="button">↳</button>
+<button class="symbol-option" data-symbol="↴" type="button">↴</button>
+<button class="symbol-option" data-symbol="↵" type="button">↵</button>
+<button class="symbol-option" data-symbol="↶" type="button">↶</button>
+<button class="symbol-option" data-symbol="↷" type="button">↷</button>
+<button class="symbol-option" data-symbol="⇀" type="button">⇀</button>
+<button class="symbol-option" data-symbol="⇁" type="button">⇁</button>
+<button class="symbol-option" data-symbol="⇄" type="button">⇄</button>
+<button class="symbol-option" data-symbol="⇆" type="button">⇆</button>
+<button class="symbol-option" data-symbol="⇋" type="button">⇋</button>
+<button class="symbol-option" data-symbol="⇌" type="button">⇌</button>
+<button class="symbol-option" data-symbol="⇐" type="button">⇐</button>
+<button class="symbol-option" data-symbol="⇑" type="button">⇑</button>
+<button class="symbol-option" data-symbol="⇒" type="button">⇒</button>
+<button class="symbol-option" data-symbol="⇓" type="button">⇓</button>
+<button class="symbol-option" data-symbol="⇔" type="button">⇔</button>
+<button class="symbol-option" data-symbol="⇕" type="button">⇕</button>
+<button class="symbol-option" data-symbol="➜" type="button">➜</button>
+<button class="symbol-option" data-symbol="➝" type="button">➝</button>
+<button class="symbol-option" data-symbol="➞" type="button">➞</button>
+<button class="symbol-option" data-symbol="➟" type="button">➟</button>
+<button class="symbol-option" data-symbol="➠" type="button">➠</button>
+<button class="symbol-option" data-symbol="➡" type="button">➡</button>
+<button class="symbol-option" data-symbol="➤" type="button">➤</button>
+<button class="symbol-option" data-symbol="➥" type="button">➥</button>
+<button class="symbol-option" data-symbol="➦" type="button">➦</button>
+<button class="symbol-option" data-symbol="➧" type="button">➧</button>
+<button class="symbol-option" data-symbol="➨" type="button">➨</button>
+<button class="symbol-option" data-symbol="➳" type="button">➳</button>
+<button class="symbol-option" data-symbol="➵" type="button">➵</button>
+<button class="symbol-option" data-symbol="⚀" type="button">⚀</button>
+<button class="symbol-option" data-symbol="⚁" type="button">⚁</button>
+<button class="symbol-option" data-symbol="⚂" type="button">⚂</button>
+<button class="symbol-option" data-symbol="⚃" type="button">⚃</button>
+<button class="symbol-option" data-symbol="⚅" type="button">⚅</button>
+<button class="symbol-option" data-symbol="♠" type="button">♠</button>
+<button class="symbol-option" data-symbol="♤" type="button">♤</button>
+<button class="symbol-option" data-symbol="♣" type="button">♣</button>
+<button class="symbol-option" data-symbol="♧" type="button">♧</button>
+<button class="symbol-option" data-symbol="♦" type="button">♦</button>
+<button class="symbol-option" data-symbol="♢" type="button">♢</button>
+<button class="symbol-option" data-symbol="☑" type="button">☑</button>
+<button class="symbol-option" data-symbol="☒" type="button">☒</button>
+<button class="symbol-option" data-symbol="☐" type="button">☐</button>
+<button class="symbol-option" data-symbol="⚔" type="button">⚔</button>
+<button class="symbol-option" data-symbol="⚖" type="button">⚖</button>
+<button class="symbol-option" data-symbol="⚙" type="button">⚙</button>
+<button class="symbol-option" data-symbol="⌛" type="button">⌛</button>
+<button class="symbol-option" data-symbol="⌚" type="button">⌚</button>
+<button class="symbol-option" data-symbol="⚓" type="button">⚓</button>
+<button class="symbol-option" data-symbol="⚡" type="button">⚡</button>
+<button class="symbol-option" data-symbol="☠" type="button">☠</button>
+<button class="symbol-option" data-symbol="⚜" type="button">⚜</button>
 </div>
 </section>
 <section class="workspace" aria-label="텍스트 변환기">
@@ -138,10 +362,14 @@ const source=document.getElementById("source"), count=document.getElementById("c
 const effectList=document.getElementById("effectList"), mainOutput=document.getElementById("mainOutput");
 const selectedStyleName=document.getElementById("selectedStyleName");
 let selectedStyleIndex=0, selectedSymbol="none";
+const pairedSymbols=new Set(["《》","「」","『』","【】","〔〕","〖〗","〘〙","〚〛","〈〉","⌈⌉","⌊⌋","⟨⟩","⟪⟫","❨❩","❪❫","❮❯","❰❱","❲❳","❴❵","［］","｛｝","（）"]);
 function wrapSymbol(value){
- if(selectedSymbol==="none")return value;
- const pairs={"()":["(",")"],"[]":["[","]"],"{}":["{","}"],"「」":["「","」"],"『』":["『","』"],"【】":["【","】"],"〈〉":["〈","〉"],"《》":["《","》"],"“”":["“","”"],"‘’":["‘","’"]};
- const pair=pairs[selectedSymbol];return pair[0]+value+pair[1];
+ if(selectedSymbol==="none" || !value)return value;
+ if(pairedSymbols.has(selectedSymbol)){
+  const chars=Array.from(selectedSymbol);
+  return chars[0]+value+chars[1];
+ }
+ return selectedSymbol+value;
 }
 function renderEffects(){
  effectList.innerHTML="";
