@@ -54,7 +54,7 @@ const styles = [
 {name:"두껍고 기울여진 고딕",upper:0x1d63c,lower:0x1d656,digits:0x1d7ec},
 {name:"세리프",upper:0x1d400,lower:0x1d41a,digits:0x1d7ce},
 {name:"두껍고 기울여진 세리프",upper:0x1d468,lower:0x1d482},
-{name:"손글씨",upper:0x1d4d0,lower:0x1d4ea},
+{name:"손글씨",upper:0x1d49c,lower:0x1d4b6},
 {name:"원",upper:0x24b6,lower:0x24d0,digits:0x2776,numberOffset:0},
 {name:"사각형",upper:0x1f130,lower:0x1f130},
 {name:"외곽선",upper:0x1d538,lower:0x1d552,digits:0x1d7d8},
@@ -85,7 +85,7 @@ function convert(text,style){
   if(ch>="0"&&ch<="9"){
    if(style===styles[7])return superscriptDigits[ch];
    if(style===styles[8])return subscriptDigits[ch];
-   if(style.name==="원")return String.fromCodePoint(0x2776+Number(ch)-1).replace("❶","⓿");
+   if(style.name==="원")return ch==="0"?"⓿":String.fromCodePoint(0x2776+Number(ch)-1);
    if(style.name==="테두리 원문자")return ch==="0"?"⓪":String.fromCodePoint(0x2460+Number(ch)-1);
    if(style.digits!==undefined)return String.fromCodePoint(style.digits+Number(ch));
   }
