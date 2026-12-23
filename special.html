@@ -90,7 +90,7 @@ const THEMES=[
  ["🃏","카드",r=>/PLAYING CARD|CARD SUIT|JOKER/.test(r[1])||inRange(r[0],0x1f0a0,0x1f0ff)],
  ["ቼ","그으즈어",r=>r[4]==="Ethiopic"],
  ["ތ","디베히어",r=>r[4]==="Thaana"],
- ["㌀","반각과 전각 문자",r=>r[3]==="Halfwidth and Fullwidth Forms"||inRange(r[0],0xff00,0xffef)],
+ ["㌀ｧ","반각과 전각 문자",r=>r[3]==="Halfwidth and Fullwidth Forms"||inRange(r[0],0xff00,0xffef)],
  ["ᑒ","캐나다 원주민 음절",r=>r[4]==="Canadian_Aboriginal"],
  ["ꔛ","바이 문자",r=>r[4]==="Vai"],
  ["ꋠ","Yi 문자",r=>r[4]==="Yi"],
@@ -104,7 +104,6 @@ const THEMES=[
  ["𐦝","메로이트",r=>r[4]==="Meroitic_Cursive"||r[4]==="Meroitic_Hieroglyphs"],
  ["𒉓","쐐기문자",r=>r[4]==="Cuneiform"||r[4]==="Cuneiform_Numbers_and_Punctuation"],
  ["꩜","Cham",r=>r[4]==="Cham"],
- ["ｧ","반각과 전각 문자",r=>r[3]==="Halfwidth and Fullwidth Forms"||inRange(r[0],0xff00,0xffef)],
  ["⋯","번외",r=>r[3]==="Miscellaneous Symbols"||r[3]==="Miscellaneous Symbols and Arrows"||r[3]==="Supplemental Symbols and Pictographs"]
 ];
 function inRange(cp,a,b){return cp>=a&&cp<=b;}
@@ -118,7 +117,7 @@ function renderMore(){const end=Math.min(shown+PAGE_SIZE,filtered.length);for(le
 function selectCharacter(r){document.getElementById("detail").hidden=false;document.getElementById("detailGlyph").textContent=glyph(r);document.getElementById("detailName").textContent=r[1];document.getElementById("detailMeta").textContent=hex(r[0])+" · "+r[2]+" · "+r[3]+" · "+r[4];copyText(String.fromCodePoint(r[0]));}
 async function copyText(value){try{await navigator.clipboard.writeText(value);}catch(e){const t=document.createElement("textarea");t.value=value;document.body.append(t);t.select();document.execCommand("copy");t.remove();}const toast=document.getElementById("toast");toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),1400);}
 function renderCategories(){const host=document.getElementById("categoryList");THEMES.forEach(([icon,label],i)=>{const b=document.createElement("button");b.type="button";b.className="category-btn";b.dataset.category=label;b.innerHTML='<span class="symbol"></span><span></span>';b.children[0].textContent=icon;b.children[1].textContent=label;b.addEventListener("click",()=>{activeCategory=activeCategory===label?"":label;host.querySelectorAll(".category-btn").forEach(x=>x.classList.toggle("active",x.dataset.category===activeCategory));update();});host.append(b);});}
-async function init(){try{renderCategories();const files=Array.from({length:CHUNKS},(_,i)=>"./unicode-data-"+String(i+1).padStart(2,"0")+".json");const parts=await Promise.all(files.map(async url=>{const r=await fetch(url);if(!r.ok)throw new Error("data");return r.json();}));records=parts.flat();document.getElementById("version").textContent="Unicode 18.0.0";addOptions(blockSelect,new Set(records.map(r=>r[3])));addOptions(scriptSelect,new Set(records.map(r=>r[4])));update();}catch(e){count.textContent="데이터를 불러오지 못했습니다.";results.innerHTML='<div class="panel status">문자 데이터 파일을 불러오지 못했습니다. 페이지를 새로고침해 주세요.</div>';}}
+async function init(){try{renderCategories();const files=Array.from({length:CHUNKS},(_,i)=>"./unicode-data-"+String(i+1).padStart(2,"0")+".json");const parts=await Promise.all(files.map(async url=>{const r=await fetch(url);if(!r.ok)throw new Error("data");return r.json();}));records=parts.flat();records.push(...Array.from({length:24},(_,i)=>{const cp=0x328a+i;return [cp,String.fromCodePoint(cp)==="㊊"?"CIRCLED IDEOGRAPH MOON":"CIRCLED IDEOGRAPH-"+cp.toString(16).toUpperCase(), "So","Enclosed CJK Letters and Months","Han"];}));document.getElementById("version").textContent="Unicode 18.0.0";addOptions(blockSelect,new Set(records.map(r=>r[3])));addOptions(scriptSelect,new Set(records.map(r=>r[4])));update();}catch(e){count.textContent="데이터를 불러오지 못했습니다.";results.innerHTML='<div class="panel status">문자 데이터 파일을 불러오지 못했습니다. 페이지를 새로고침해 주세요.</div>';}}
 search.addEventListener("input",update);blockSelect.addEventListener("change",update);scriptSelect.addEventListener("change",update);more.addEventListener("click",renderMore);
 document.getElementById("reset").addEventListener("click",()=>{search.value="";blockSelect.value="";scriptSelect.value="";activeCategory="";document.querySelectorAll(".category-btn").forEach(x=>x.classList.remove("active"));document.getElementById("detail").hidden=true;update();});
 init();
