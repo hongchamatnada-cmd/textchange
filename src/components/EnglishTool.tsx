@@ -69,7 +69,7 @@ export default function EnglishTool() {
         <section className="tool-panel effects-panel">
           <div className="panel-heading"><b>텍스트 효과 선택</b><span>선택: {activeStyle.name}</span></div>
           <div className="effect-list">
-            {styles.map((style, i) => <button key={style.name} className={styleIndex === i ? "effect-option active" : "effect-option"} onClick={() => { setStyleIndex(i); if (source.trim()) setOutput(withSymbol(convertText(source, style, i), symbol === "none" ? "" : symbol)); }}>
+            {styles.map((style, i) => <button key={style.name} className={styleIndex === i ? "effect-option active" : "effect-option"} onClick={() => { setStyleIndex(i); setOutput(source ? preview[i] : ""); }}>
               <b>{String(i + 1).padStart(2, "0")} · {style.name}</b><span>{preview[i]}</span>
             </button>)}
           </div>
