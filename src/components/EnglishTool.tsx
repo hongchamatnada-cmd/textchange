@@ -76,7 +76,7 @@ export default function EnglishTool() {
         </section>
       </div>
       <section className="tool-panel output-panel">
-        <div className="panel-heading"><b>결과 미리보기</b><span>변환 버튼을 눌러 결과를 확정해 주세요.</span></div>
+        <div className="panel-heading"><b>결과 미리보기</b><span>효과 블록을 누르면 결과가 바로 표시됩니다.</span></div>
         <textarea className="output-textarea" value={output} onChange={e => setOutput(e.target.value)} placeholder="변환 결과가 여기에 표시됩니다. 직접 수정하실 수도 있습니다." />
         <div className="output-actions"><button className="tool-button primary" onClick={convert}>변환</button><button className="tool-button" onClick={() => notifyCopy(output)} disabled={!output}>결과 복사</button></div>
       </section>
