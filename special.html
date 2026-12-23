@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#f7f7f5"><meta name="description" content="한자와 한글을 제외한 유니코드 문자를 검색하고 복사합니다.">
 <title>TEXTCHANGE — 유니코드 사전</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+Math&family=Noto+Sans+Symbols+2&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Music&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+Math&family=Noto+Sans+SignWriting&family=Noto+Sans+Symbols+2&display=swap');
 :root{color-scheme:light;--bg:#f7f7f5;--panel:#fff;--ink:#20211f;--muted:#858780;--line:#e8e8e3;--soft:#f0f0ec;--accent:#252622;--shadow:0 12px 40px #20211f0a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif;line-height:1.55}
 button,input,select{font:inherit}button{cursor:pointer}.wrap{width:min(100% - 40px,1100px);margin:auto}
@@ -19,7 +19,7 @@ main{padding:42px 0 80px}h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.06em
 .meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 2px 12px;color:var(--muted);font-size:12px}.meta strong{color:var(--ink);font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
 .char{min-width:0;min-height:100px;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:.12s}
-.char:hover{background:#fafaf8;border-color:#bdbdb5;transform:translateY(-1px)}.glyph,.detail-glyph,.category-btn .symbol{font-family:"Noto Sans Symbols 2","Noto Sans Math","Noto Sans JP","Noto Sans Ethiopic","Noto Sans Canadian Aboriginal","Noto Sans Vai","Noto Sans Yi","Noto Sans Bamum","Noto Sans Tibetan","Noto Sans Tamil","Noto Sans Cham","Noto Sans Meroitic","Segoe UI Symbol","Apple Symbols","Symbola",sans-serif;font-weight:400;font-style:normal;font-synthesis:none}
+.char:hover{background:#fafaf8;border-color:#bdbdb5;transform:translateY(-1px)}.glyph,.detail-glyph,.category-btn .symbol{font-family:"Noto Sans SignWriting","Noto Music","Noto Sans Symbols 2","Noto Sans Math","Noto Sans JP","Noto Sans Ethiopic","Noto Sans Canadian Aboriginal","Noto Sans Vai","Noto Sans Yi","Noto Sans Bamum","Noto Sans Tibetan","Noto Sans Tamil","Noto Sans Cham","Noto Sans Meroitic","Segoe UI Symbol","Apple Symbols","Symbola",sans-serif;font-weight:400;font-style:normal;font-synthesis:none}
 .glyph{font-size:29px;line-height:1.35;min-height:40px;overflow-wrap:anywhere}.glyph.mark{font-size:25px}.cp{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}.char-name{font-size:9px;color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .more-wrap{display:flex;justify-content:center;padding:22px 0}.more{min-width:150px}
 .detail{margin-top:22px;padding:18px;display:flex;align-items:center;gap:18px}.detail-glyph{font-size:42px;min-width:58px;text-align:center}.detail-info{min-width:0}.detail-name{font-size:13px;font-weight:700;overflow-wrap:anywhere}.detail-meta{font-size:11px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
@@ -77,19 +77,19 @@ const THEMES=[
  ["½","분수",r=>/FRACTION|VULGAR FRACTION/.test(r[1])||inRange(r[0],0x2150,0x215f)],
  ["➊","번호",r=>/DIGIT|NUMBER|CIRCLED.*NUMBER|PARENTHESIZED.*NUMBER|DINGBAT.*CIRCLED/.test(r[1])||inRange(r[0],0x2460,0x24ff)],
  ["➤","화살표",r=>/ARROW/.test(r[1])||inRange(r[0],0x2190,0x21ff)||inRange(r[0],0x27f0,0x27ff)],
- ["♫","음악",r=>/MUSIC|NOTE|CLEF|REST|MUSICAL/.test(r[1])||inRange(r[0],0x1d100,0x1d1ff)],
+ ["♫","음악",r=>/MUSIC|NOTE|CLEF|REST|MUSICAL/.test(r[1])||(inRange(r[0],0x1d100,0x1d1ff)||inRange(r[0],0x1d200,0x1d27f))],
  ["℃","도",r=>/DEGREE|CELSIUS|FAHRENHEIT|WEATHER|THERMOMETER/.test(r[1])||inRange(r[0],0x2100,0x214f)],
  ["✔","체크",r=>/CHECK|BALLOT|TICK|CROSS MARK/.test(r[1])||inRange(r[0],0x2610,0x2612)],
  ["『』","괄호",r=>/BRACKET|PARENTHESIS|PARENTHESIZED|BRACE|ANGLE.*(BRACKET|QUOTE)|QUILL|TORTOISE SHELL/.test(r[1])],
  ["❝","구두점",r=>["Po","Pi","Pf"].includes(r[2])||/QUOTATION MARK|DASH|HYPHEN|APOSTROPHE|INTERPUNCTION/.test(r[1])],
  ["Σ","수학",r=>r[4]==="Greek"||/MATHEMATICAL|INTEGRAL|SUMMATION|PRODUCT|RADICAL|ROOT|INFINITY|PROPORTIONAL|PARTIAL DIFFERENTIAL/.test(r[1])||inRange(r[0],0x2200,0x22ff)],
- ["🖐","손",r=>/HAND|FINGER|FIST|PALM|WRITING HAND/.test(r[1])||inRange(r[0],0x1f590,0x1f596)],
+ ["☞","손",r=>/HAND|FINGER|FIST|PALM|WRITING HAND/.test(r[1])||inRange(r[0],0x1d800,0x1daaf)],
  ["⠀","여백/공백",r=>["Zs","Zl","Zp"].includes(r[2])||/SPACE|QUAD|EM SPACE|EN SPACE|HAIR SPACE|NO-BREAK/.test(r[1])],
  ["ᚍ","오검",r=>r[4]==="Ogham"],
  ["⧁","기타 수학 기호",r=>/MATHEMATICAL|OPERATOR|RELATION|INTEGRAL|RADICAL/.test(r[1])||inRange(r[0],0x2a00,0x2aff)],
  ["⨌","S.M.O.",r=>r[3]==="Supplemental Mathematical Operators"],
  ["⠵","점자",r=>r[4]==="Braille"||inRange(r[0],0x2800,0x28ff)],
- ["🃏","카드",r=>/PLAYING CARD|CARD SUIT|JOKER/.test(r[1])||inRange(r[0],0x1f0a0,0x1f0ff)],
+ ["♠","카드",r=>/PLAYING CARD|CARD SUIT|JOKER/.test(r[1])||inRange(r[0],0x1f0a0,0x1f0ff)],
  ["ቼ","그으즈어",r=>r[4]==="Ethiopic"],
  ["ތ","디베히어",r=>r[4]==="Thaana"],
  ["㌀ｧ","반각과 전각 문자",r=>r[3]==="Halfwidth and Fullwidth Forms"||inRange(r[0],0xff00,0xffef)],
