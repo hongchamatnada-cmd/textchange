@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f7f5"><meta name="description" content="영문과 숫자를 17가지 유니코드 장식 문자로 변환합니다.">
-<title>Textchange — 영문 특수문자 변환기</title>
+<title>TEXTCHANGE — 영문 변환</title>
 <style>
 :root{color-scheme:light;--bg:#f7f7f5;--panel:#fff;--ink:#20211f;--muted:#858780;--line:#e8e8e3;--soft:#f0f0ec;--accent:#252622;--shadow:0 12px 40px #20211f0a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif;line-height:1.55}
 button,textarea{font:inherit}button{cursor:pointer}.wrap{width:min(100% - 40px,980px);margin:auto}
-header{padding:30px 0 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+header{padding:24px 0;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.nav{display:flex;gap:7px}.nav a{font-size:13px;text-decoration:none;color:var(--muted);padding:8px 12px;border-radius:8px}.nav a.active,.nav a:hover{color:var(--ink);background:var(--soft)}
 .brand{font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.brand span{color:var(--muted);font-weight:500}
-main{padding:64px 0 80px}.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
+main{padding:42px 0 80px}.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
 h1{font-size:clamp(34px,6vw,54px);letter-spacing:-.065em;line-height:1.08;margin:14px 0 15px;font-weight:750}
 .intro{color:var(--muted);font-size:14px;margin:0 0 36px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
@@ -22,31 +22,28 @@ textarea:focus{border-color:#999}.actions{display:flex;justify-content:space-bet
 .btn:hover{background:var(--soft)}.btn.primary{background:var(--accent);color:white;border-color:var(--accent)}.btn.primary:hover{opacity:.85}
 .results-top{display:flex;justify-content:space-between;align-items:end;margin:45px 0 15px;gap:12px}.results-top h2{font-size:19px;letter-spacing:-.04em;margin:0}.results-top p{font-size:12px;color:var(--muted);margin:4px 0 0}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.result{padding:16px 17px;min-width:0}.result-head{margin:0 0 13px}.style-name{font-size:12px;font-weight:700}.number{font-size:10px;color:var(--muted);margin-left:6px;font-weight:500}
+.result{padding:16px 17px;min-width:0;cursor:pointer;transition:background .15s,border-color .15s}.result:hover{background:#fafaf8;border-color:#c9c9c2}.result:active{background:var(--soft)}.result-head{margin:0 0 13px}.style-name{font-size:12px;font-weight:700}.number{font-size:10px;color:var(--muted);margin-left:6px;font-weight:500}
 .output{font-size:20px;line-height:1.55;min-height:32px;overflow-wrap:anywhere;white-space:pre-wrap;word-break:break-word;letter-spacing:.01em}
-.result-foot{display:flex;justify-content:flex-end;margin-top:12px}.copy{font-size:11px;padding:6px 10px}
+.result-foot{display:none}
 .empty{padding:36px;text-align:center;color:var(--muted);font-size:13px;grid-column:1/-1}
-footer{padding:22px 0 35px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:12px}
+footer{display:none}
 .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,12px);opacity:0;background:#252622;color:white;padding:10px 16px;border-radius:30px;font-size:12px;transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:650px){.wrap{width:min(100% - 28px,980px)}header{padding:22px 0}main{padding:45px 0 58px}.grid{grid-template-columns:1fr}.input-panel{padding:15px}.results-top{align-items:center}.hint{max-width:180px}footer{flex-direction:column}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><div class="brand">TEXTCHANGE <span>/ Unicode text tools</span></div><div class="eyebrow">17 styles</div></header>
+<header><div class="brand">TEXTCHANGE</div><nav class="nav"><a class="active" href="./index.html">영문 변환</a><a href="./hanja.html">한자 깨짐</a></nav></header>
 <main>
-<div class="eyebrow">Unicode character converter</div>
-<h1>텍스트에 작은 변화를.</h1>
-<p class="intro">영문과 숫자를 다양한 유니코드 스타일로 바꿔 보세요. 입력과 동시에 17가지 결과가 만들어집니다.</p>
 <section class="panel input-panel" aria-label="텍스트 입력">
-<div class="field-head"><label class="field-label" for="source">변환할 영문 텍스트</label><span class="count" id="count">0 characters</span></div>
-<textarea id="source" placeholder="여기에 영문 텍스트를 입력하세요.&#10;The quick brown fox jumps over the lazy dog. 1234567890" spellcheck="false"></textarea>
-<div class="actions"><span class="hint">변환할 수 없는 문자는 원문 그대로 유지됩니다.</span><div><button class="btn" id="clear">지우기</button> <button class="btn primary" id="copyAll">전체 결과 복사</button></div></div>
+<div class="field-head"><label class="field-label" for="source">텍스트 입력</label><span class="count" id="count">0 characters</span></div>
+<textarea id="source" placeholder="변환할 문장을 입력하세요." spellcheck="false"></textarea>
+<div class="actions"><span class="hint"></span><div><button class="btn" id="clear">지우기</button></div></div>
 </section>
-<div class="results-top"><div><h2>변환 결과</h2><p>원하는 스타일의 결과를 개별적으로 복사할 수 있습니다.</p></div><span class="eyebrow">01 — 17</span></div>
+<div class="results-top"><div><h2>변환 결과</h2></div></div>
 <section class="grid" id="results" aria-live="polite"></section>
 </main>
-<footer><span>TEXTCHANGE · Unicode text converter</span><span>브라우저에서 바로 변환 · 입력 내용은 전송되지 않습니다.</span></footer>
+
 </div>
 <div class="toast" id="toast" role="status">복사했습니다.</div>
 <script>
@@ -54,7 +51,7 @@ const styles = [
 {name:"두껍고 기울여진 고딕",upper:0x1d63c,lower:0x1d656,digits:0x1d7ec},
 {name:"세리프",upper:0x1d400,lower:0x1d41a,digits:0x1d7ce},
 {name:"두껍고 기울여진 세리프",upper:0x1d468,lower:0x1d482},
-{name:"손글씨",upper:0x1d49c,lower:0x1d4b6},
+{name:"손글씨",letters:{A:"𝒜",B:"ℬ",C:"𝒞",D:"𝒟",E:"ℰ",F:"ℱ",G:"𝒢",H:"ℋ",I:"ℐ",J:"𝒥",K:"𝒦",L:"ℒ",M:"ℳ",N:"𝒩",O:"𝒪",P:"𝒫",Q:"𝒬",R:"ℛ",S:"𝒮",T:"𝒯",U:"𝒰",V:"𝒱",W:"𝒲",X:"𝒳",Y:"𝒴",Z:"ℨ",a:"𝒶",b:"𝒷",c:"𝒸",d:"𝒹",e:"ℯ",f:"𝒻",g:"ℊ",h:"𝒽",i:"𝒾",j:"𝒿",k:"𝓀",l:"𝓁",m:"𝓂",n:"𝓃",o:"ℴ",p:"𝓅",q:"𝓆",r:"𝓇",s:"𝓈",t:"𝓉",u:"𝓊",v:"𝓋",w:"𝓌",x:"𝓍",y:"𝓎",z:"𝓏"}},
 {name:"원",upper:0x24b6,lower:0x24d0,digits:0x2776,numberOffset:0},
 {name:"사각형",upper:0x1f130,lower:0x1f130},
 {name:"외곽선",upper:0x1d538,lower:0x1d552,digits:0x1d7d8},
@@ -75,7 +72,8 @@ function convert(text,style){
  return Array.from(text).map(ch=>{
   const code=ch.codePointAt(0);
   if(ch>="A"&&ch<="Z"){
-   const k=ch.toLowerCase(); if(style.letters&&style.letters[k]){const out=style.letters[k];return ch===k?out:out.toUpperCase()===out?out:out;}
+   if(style.letters&&style.letters[ch])return style.letters[ch];
+   const k=ch.toLowerCase(); if(style.letters&&style.letters[k])return style.letters[k];
    if(style.upper!==undefined)return String.fromCodePoint(style.upper+code-65);
   }
   if(ch>="a"&&ch<="z"){
@@ -104,10 +102,10 @@ function render(){
   const num=document.createElement("span");num.className="number";num.textContent=String(i+1).padStart(2,"0");name.append(num);
   head.append(name);
   const output=document.createElement("div");output.className="output";output.textContent=convert(value,style);
-  const foot=document.createElement("div");foot.className="result-foot";
-  const button=document.createElement("button");button.className="btn copy";button.textContent="복사";
-  button.addEventListener("click",()=>copyText(output.textContent));
-  foot.append(button);card.append(head,output,foot);results.append(card);
+  card.setAttribute("role","button");card.setAttribute("tabindex","0");card.setAttribute("aria-label",style.name+" 결과 복사");
+  card.addEventListener("click",()=>copyText(output.textContent));
+  card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();copyText(output.textContent);}});
+  card.append(head,output);results.append(card);
  });
 }
 let toastTimer;
@@ -117,7 +115,6 @@ async function copyText(value){
 }
 source.addEventListener("input",render);
 document.getElementById("clear").addEventListener("click",()=>{source.value="";render();source.focus();});
-document.getElementById("copyAll").addEventListener("click",()=>{if(!source.value)return;copyText(styles.map((s,i)=>s.name+"\n"+convert(source.value,s)).join("\n\n"));});
 render();
 </script>
 </body></html>
