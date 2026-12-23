@@ -25,7 +25,8 @@ main{padding:42px 0 80px}h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.06em
 .note{font-size:11px;color:var(--muted);margin-top:18px}
 @media(max-width:760px){.filters{grid-template-columns:1fr 1fr}.filters input,.filters button{grid-column:1/-1}.grid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr))}}
 @media(max-width:520px){.wrap{width:min(100% - 28px,1100px)}header{padding:18px 0;align-items:flex-start;gap:12px}.brand{padding-top:7px}.nav{justify-content:flex-end}.nav a{padding:7px 8px;font-size:11px}main{padding:32px 0 58px}.filters{padding:12px;grid-template-columns:1fr}.filters input,.filters button{grid-column:auto}.detail{align-items:flex-start}.glyph{font-size:27px}}
-</style>
+.category-wrap{margin:18px 0 0}.category-title{font-size:12px;font-weight:700;margin:0 0 10px}.category-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:7px}.category-btn{display:flex;align-items:center;gap:9px;text-align:left;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:12px}.category-btn .symbol{font-size:20px;min-width:24px;text-align:center}.category-btn.active{background:var(--soft);border-color:#aaa}.category-btn:hover{border-color:#aaa}.category-select{margin-top:10px}.category-select .field{max-width:100%}.category-description{font-size:11px;color:var(--muted);margin:8px 2px 0}
+@media(max-width:520px){.category-list{grid-template-columns:repeat(2,minmax(0,1fr))}.category-btn{padding:9px 8px;font-size:11px}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -39,6 +40,7 @@ main{padding:42px 0 80px}h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.06em
 <select class="field" id="script"><option value="">모든 문자 체계</option></select>
 <button class="btn" id="reset" type="button">초기화</button>
 </section>
+<section class="category-wrap"><p class="category-title">테마별 문자 분류</p><div class="category-list" id="categoryList"></div><p class="category-description">하나의 문자 체계가 아니라 모양과 용도에 따라 분류합니다. 일부 문자는 여러 테마에서 검색될 수 있습니다.</p></section>
 <div class="meta"><span id="count">유니코드 데이터 불러오는 중…</span><span id="version"></span></div>
 <section class="grid" id="results" aria-live="polite"><div class="panel status">문자 데이터를 불러오고 있습니다.</div></section>
 <div class="more-wrap"><button class="btn more" id="more" type="button" hidden>더 보기</button></div>
@@ -51,19 +53,74 @@ main{padding:42px 0 80px}h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.06em
 const PAGE_SIZE=240,CHUNKS=12;
 const search=document.getElementById("search"),blockSelect=document.getElementById("block"),scriptSelect=document.getElementById("script");
 const results=document.getElementById("results"),count=document.getElementById("count"),more=document.getElementById("more");
-let records=[],filtered=[],shown=0,toastTimer;
+let records=[],filtered=[],shown=0,toastTimer,activeCategory="";
 const collator=new Intl.Collator("en");
+const THEMES=[
+ ["✩","별과 꽃",r=>/STAR|ASTERISK|FLOWER|BLOSSOM|FLORAL|SPARKLE/.test(r[1])||inRange(r[0],0x2605,0x273f)],
+ ["✂","물체",r=>/SCISSORS|PENCIL|SCISSOR|TELEPHONE|WATCH|CLOCK|UMBRELLA|ENVELOPE|PAPER|BOOK|GEAR|WRENCH|TOOL|BELL|LIGHT BULB|KEY|LOCK|CHAIR|SPOON|FORK|KNIFE/.test(r[1])],
+ ["❤","하트",r=>/HEART/.test(r[1])||inRange(r[0],0x2665,0x2665)||inRange(r[0],0x1f490,0x1f49f)],
+ ["⁈","물음표",r=>/QUESTION MARK|EXCLAMATION MARK|INTERROBANG/.test(r[1])||inRange(r[0],0x203d,0x2049)],
+ ["☾","달과 점성술",r=>/MOON|ZODIAC|ASTROLOGICAL|PLANET|SUN|STAR SIGN/.test(r[1])||inRange(r[0],0x263d,0x2647)],
+ ["♔","보드게임",r=>/CHESS|DIE FACE|DOMINO|PLAYING CARD|MAHJONG|GO MARKER|GAME/.test(r[1])||inRange(r[0],0x2654,0x265f)],
+ ["㊊","중국어",r=>/CJK|IDEOGRAPH|SQUARE.*(CJK|KATAKANA)|PARENTHESIZED.*IDEOGRAPH|CIRCLED IDEOGRAPH/.test(r[1])||inRange(r[0],0x3200,0x33ff)],
+ ["◯","원",r=>/CIRCLE|CIRCLED|RING|BULLSEYE|TARGET/.test(r[1])||inRange(r[0],0x25cb,0x25ef)],
+ ["α","그리스어",r=>r[4]==="Greek"],
+ ["æ","음성학",r=>/LATIN LETTER.*(SCHWA|ASH|OPEN|CLOSED|ENG|EZH|ESH|THORN|ETH|TONE|CLICK)|LATIN SMALL LETTER (AE|OE)|LATIN CAPITAL LETTER (AE|OE)/.test(r[1])||inRange(r[0],0x0250,0x02af)],
+ ["╠","모서리",r=>inRange(r[0],0x2500,0x257f)],
+ ["╲","선",r=>/LINE|DASH|BAR|STROKE|DIAGONAL/.test(r[1])&&inRange(r[0],0x2000,0x2bff)||inRange(r[0],0x2500,0x257f)],
+ ["❏","사각형",r=>/SQUARE|RECTANGLE|BOX DRAWINGS/.test(r[1])||inRange(r[0],0x25a0,0x25ff)],
+ ["⫸","삼각형",r=>/TRIANGLE/.test(r[1])||inRange(r[0],0x25b2,0x25c5)],
+ ["⍨","기술적인",r=>/APL|TECHNICAL|⌈|⌉/.test(r[1])||inRange(r[0],0x2300,0x23ff)],
+ ["≥","비교",r=>/GREATER|LESS|EQUAL|INEQUAL|APPROXIMATELY|NOT EQUAL/.test(r[1])],
+ ["½","분수",r=>/FRACTION|VULGAR FRACTION/.test(r[1])||inRange(r[0],0x2150,0x215f)],
+ ["➊","번호",r=>/DIGIT|NUMBER|CIRCLED.*NUMBER|PARENTHESIZED.*NUMBER|DINGBAT.*CIRCLED/.test(r[1])||inRange(r[0],0x2460,0x24ff)],
+ ["➤","화살표",r=>/ARROW/.test(r[1])||inRange(r[0],0x2190,0x21ff)||inRange(r[0],0x27f0,0x27ff)],
+ ["♫","음악",r=>/MUSIC|NOTE|CLEF|REST|MUSICAL/.test(r[1])||inRange(r[0],0x1d100,0x1d1ff)],
+ ["℃","도",r=>/DEGREE|CELSIUS|FAHRENHEIT|WEATHER|THERMOMETER/.test(r[1])||inRange(r[0],0x2100,0x214f)],
+ ["✔","체크",r=>/CHECK|BALLOT|TICK|CROSS MARK/.test(r[1])||inRange(r[0],0x2610,0x2612)],
+ ["『』","괄호",r=>/BRACKET|PARENTHESIS|PARENTHESIZED|BRACE|ANGLE.*(BRACKET|QUOTE)|QUILL|TORTOISE SHELL/.test(r[1])],
+ ["❝","구두점",r=>["Po","Pi","Pf"].includes(r[2])||/QUOTATION MARK|DASH|HYPHEN|APOSTROPHE|INTERPUNCTION/.test(r[1])],
+ ["Σ","수학",r=>r[4]==="Greek"||/MATHEMATICAL|INTEGRAL|SUMMATION|PRODUCT|RADICAL|ROOT|INFINITY|PROPORTIONAL|PARTIAL DIFFERENTIAL/.test(r[1])||inRange(r[0],0x2200,0x22ff)],
+ ["🖐","손",r=>/HAND|FINGER|FIST|PALM|WRITING HAND/.test(r[1])||inRange(r[0],0x1f590,0x1f596)],
+ ["⠀","여백/공백",r=>["Zs","Zl","Zp"].includes(r[2])||/SPACE|QUAD|EM SPACE|EN SPACE|HAIR SPACE|NO-BREAK/.test(r[1])],
+ ["ᚍ","오검",r=>r[4]==="Ogham"],
+ ["⧁","기타 수학 기호",r=>/MATHEMATICAL|OPERATOR|RELATION|INTEGRAL|RADICAL/.test(r[1])||inRange(r[0],0x2a00,0x2aff)],
+ ["⨌","S.M.O.",r=>r[3]==="Supplemental Mathematical Operators"],
+ ["⠵","점자",r=>r[4]==="Braille"||inRange(r[0],0x2800,0x28ff)],
+ ["🃏","카드",r=>/PLAYING CARD|CARD SUIT|JOKER/.test(r[1])||inRange(r[0],0x1f0a0,0x1f0ff)],
+ ["ቼ","그으즈어",r=>r[4]==="Ethiopic"],
+ ["ތ","디베히어",r=>r[4]==="Thaana"],
+ ["㌀","반각과 전각 문자",r=>r[3]==="Halfwidth and Fullwidth Forms"||inRange(r[0],0xff00,0xffef)],
+ ["ᑒ","캐나다 원주민 음절",r=>r[4]==="Canadian_Aboriginal"],
+ ["ꔛ","바이 문자",r=>r[4]==="Vai"],
+ ["ꋠ","Yi 문자",r=>r[4]==="Yi"],
+ ["𖠋","바뭄 문자",r=>r[4]==="Bamum"],
+ ["🜲","연금술",r=>r[3]==="Alchemical Symbols"||/ALCHEMICAL/.test(r[1])],
+ ["𐁍","선문자 B",r=>r[4]==="Linear_B"],
+ ["𐂂","Linear B Ideo.",r=>r[3]==="Linear B Ideograms"],
+ ["㍱","단위",r=>/SQUARE.*(HPA|PA|KM|KG|MM|CM|M)|OHM|DEGREE|CELSIUS|UNIT/.test(r[1])||inRange(r[0],0x3300,0x33ff)],
+ ["༒","티베트어",r=>r[4]==="Tibetan"],
+ ["௵","타밀어",r=>r[4]==="Tamil"],
+ ["𐦝","메로이트",r=>r[4]==="Meroitic_Cursive"||r[4]==="Meroitic_Hieroglyphs"],
+ ["𒉓","쐐기문자",r=>r[4]==="Cuneiform"||r[4]==="Cuneiform_Numbers_and_Punctuation"],
+ ["꩜","Cham",r=>r[4]==="Cham"],
+ ["ｧ","반각과 전각 문자",r=>r[3]==="Halfwidth and Fullwidth Forms"||inRange(r[0],0xff00,0xffef)],
+ ["⋯","번외",r=>r[3]==="Miscellaneous Symbols"||r[3]==="Miscellaneous Symbols and Arrows"||r[3]==="Supplemental Symbols and Pictographs"]
+];
+function inRange(cp,a,b){return cp>=a&&cp<=b;}
+
 function addOptions(select,values){[...values].sort((a,b)=>collator.compare(a,b)).forEach(value=>{const o=document.createElement("option");o.value=value;o.textContent=value==="No_Block"?"블록 미지정":value;select.append(o);});}
 function hex(cp){return "U+"+cp.toString(16).toUpperCase().padStart(4,"0");}
 function glyph(r){return ["Mn","Mc","Me"].includes(r[2])?"◌"+String.fromCodePoint(r[0]):String.fromCodePoint(r[0]);}
 function matches(r,q){if(!q)return true;const [cp,name,gc,block,script]=r,upper=q.toUpperCase(),char=String.fromCodePoint(cp);return name.includes(upper)||hex(cp).includes(upper)||cp.toString(16).toUpperCase()===upper.replace(/^U\+/,"")||char===q||block.toUpperCase().includes(upper)||script.toUpperCase().includes(upper)||gc.toUpperCase()===upper;}
-function update(){const q=search.value.trim(),b=blockSelect.value,s=scriptSelect.value;filtered=records.filter(r=>(!b||r[3]===b)&&(!s||r[4]===s)&&matches(r,q));shown=0;results.replaceChildren();renderMore();count.textContent=filtered.length.toLocaleString("ko-KR")+"개 문자";more.hidden=filtered.length<=PAGE_SIZE;}
+function update(){const q=search.value.trim(),b=blockSelect.value,s=scriptSelect.value;filtered=records.filter(r=>(!b||r[3]===b)&&(!s||r[4]===s)&&(!activeCategory||THEMES.some(t=>t[1]===activeCategory&&t[2](r)))&&matches(r,q));shown=0;results.replaceChildren();renderMore();count.textContent=filtered.length.toLocaleString("ko-KR")+"개 문자";more.hidden=filtered.length<=PAGE_SIZE;}
 function renderMore(){const end=Math.min(shown+PAGE_SIZE,filtered.length);for(let i=shown;i<end;i++){const r=filtered[i],button=document.createElement("button");button.type="button";button.className="char";button.title=r[1]+" · "+hex(r[0]);const g=document.createElement("span");g.className="glyph"+(["Mn","Mc","Me"].includes(r[2])?" mark":"");g.textContent=glyph(r);const cp=document.createElement("span");cp.className="cp";cp.textContent=hex(r[0]);const n=document.createElement("span");n.className="char-name";n.textContent=r[1].replaceAll("_"," ");button.append(g,cp,n);button.addEventListener("click",()=>selectCharacter(r));results.append(button);}shown=end;more.hidden=shown>=filtered.length;if(!filtered.length){const empty=document.createElement("div");empty.className="panel status";empty.textContent="검색 결과가 없습니다.";results.append(empty);}}
 function selectCharacter(r){document.getElementById("detail").hidden=false;document.getElementById("detailGlyph").textContent=glyph(r);document.getElementById("detailName").textContent=r[1];document.getElementById("detailMeta").textContent=hex(r[0])+" · "+r[2]+" · "+r[3]+" · "+r[4];copyText(String.fromCodePoint(r[0]));}
 async function copyText(value){try{await navigator.clipboard.writeText(value);}catch(e){const t=document.createElement("textarea");t.value=value;document.body.append(t);t.select();document.execCommand("copy");t.remove();}const toast=document.getElementById("toast");toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),1400);}
-async function init(){try{const files=Array.from({length:CHUNKS},(_,i)=>"./unicode-data-"+String(i+1).padStart(2,"0")+".json");const parts=await Promise.all(files.map(async url=>{const r=await fetch(url);if(!r.ok)throw new Error("data");return r.json();}));records=parts.flat();document.getElementById("version").textContent="Unicode 18.0.0";addOptions(blockSelect,new Set(records.map(r=>r[3])));addOptions(scriptSelect,new Set(records.map(r=>r[4])));update();}catch(e){count.textContent="데이터를 불러오지 못했습니다.";results.innerHTML='<div class="panel status">문자 데이터 파일을 불러오지 못했습니다. 페이지를 새로고침해 주세요.</div>';}}
+function renderCategories(){const host=document.getElementById("categoryList");THEMES.forEach(([icon,label],i)=>{const b=document.createElement("button");b.type="button";b.className="category-btn";b.dataset.category=label;b.innerHTML='<span class="symbol"></span><span></span>';b.children[0].textContent=icon;b.children[1].textContent=label;b.addEventListener("click",()=>{activeCategory=activeCategory===label?"":label;host.querySelectorAll(".category-btn").forEach(x=>x.classList.toggle("active",x.dataset.category===activeCategory));update();});host.append(b);});}
+async function init(){try{renderCategories();const files=Array.from({length:CHUNKS},(_,i)=>"./unicode-data-"+String(i+1).padStart(2,"0")+".json");const parts=await Promise.all(files.map(async url=>{const r=await fetch(url);if(!r.ok)throw new Error("data");return r.json();}));records=parts.flat();document.getElementById("version").textContent="Unicode 18.0.0";addOptions(blockSelect,new Set(records.map(r=>r[3])));addOptions(scriptSelect,new Set(records.map(r=>r[4])));update();}catch(e){count.textContent="데이터를 불러오지 못했습니다.";results.innerHTML='<div class="panel status">문자 데이터 파일을 불러오지 못했습니다. 페이지를 새로고침해 주세요.</div>';}}
 search.addEventListener("input",update);blockSelect.addEventListener("change",update);scriptSelect.addEventListener("change",update);more.addEventListener("click",renderMore);
-document.getElementById("reset").addEventListener("click",()=>{search.value="";blockSelect.value="";scriptSelect.value="";document.getElementById("detail").hidden=true;update();});
+document.getElementById("reset").addEventListener("click",()=>{search.value="";blockSelect.value="";scriptSelect.value="";activeCategory="";document.querySelectorAll(".category-btn").forEach(x=>x.classList.remove("active"));document.getElementById("detail").hidden=true;update();});
 init();
 </script>
 </body></html>
