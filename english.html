@@ -16,8 +16,8 @@ h1{font-size:clamp(34px,6vw,54px);letter-spacing:-.065em;line-height:1.08;margin
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
 .input-panel{padding:18px;min-height:0}.field-head,.result-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 .workspace{display:grid;grid-template-columns:minmax(280px,.82fr) minmax(0,1.18fr);gap:14px;align-items:stretch}
-.left-tools{display:grid;grid-template-rows:150px minmax(480px,4fr);gap:14px;min-height:644px}
-.input-panel textarea{min-height:0;height:calc(100% - 72px);resize:none}
+.left-tools{display:grid;grid-template-rows:auto minmax(480px,4fr);gap:14px;min-height:644px}
+.input-panel textarea{min-height:70px;height:90px;max-height:50vh;resize:vertical}
 .effect-panel{padding:18px;min-height:0;overflow:auto}
 .effect-list{display:grid;grid-template-columns:1fr;gap:11px}
 .effect-option{display:flex;flex-direction:column;align-items:stretch;gap:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:16px 17px;text-align:left;color:var(--ink);font-size:14px;min-width:0}.effect-option-name{font-weight:750;font-size:14px}.effect-option-preview{font-size:19px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap;color:var(--muted);max-height:5em;overflow:hidden}.effect-option.active .effect-option-preview{color:#fff;opacity:.9}
@@ -30,10 +30,10 @@ h1{font-size:clamp(34px,6vw,54px);letter-spacing:-.065em;line-height:1.08;margin
 .symbol-options{display:flex;gap:7px;flex-wrap:wrap}
 .symbol-option{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:7px 11px;color:var(--ink);font-size:13px}
 .symbol-option.active{background:var(--soft);border-color:var(--ink)}
-@media(max-width:760px){.workspace{grid-template-columns:1fr}.left-tools{grid-template-rows:170px minmax(300px,4fr);min-height:500px}.output-panel{min-height:360px}.input-panel textarea{height:calc(100% - 72px);min-height:55px}.effect-list{grid-template-columns:1fr}}
+@media(max-width:760px){.workspace{grid-template-columns:1fr}.left-tools{grid-template-rows:170px minmax(300px,4fr);min-height:500px}.output-panel{min-height:360px}.input-panel textarea{height:90px;min-height:70px;max-height:50vh;resize:vertical}.effect-list{grid-template-columns:1fr}}
 .field-label{font-size:13px;font-weight:700}.count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 textarea{display:block;width:100%;min-height:145px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:17px;color:var(--ink);outline:none;font-size:16px;line-height:1.7}
-textarea:focus{border-color:#999}.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:15px}.hint{font-size:11px;color:var(--muted)}
+textarea:focus{border-color:#999}.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:15px;flex-wrap:wrap}.text-actions{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:11px;color:var(--muted)}
 .btn{border:1px solid var(--line);border-radius:9px;padding:9px 14px;background:var(--panel);color:var(--ink);font-size:12px;font-weight:650;transition:.15s}
 .btn:hover{background:var(--soft)}.btn.primary{background:var(--accent);color:white;border-color:var(--accent)}.btn.primary:hover{opacity:.85}
 .results-top{display:flex;justify-content:space-between;align-items:end;margin:45px 0 15px;gap:12px}.results-top h2{font-size:19px;letter-spacing:-.04em;margin:0}.results-top p{font-size:12px;color:var(--muted);margin:4px 0 0}
@@ -296,7 +296,7 @@ footer{display:none}
 <section class="panel input-panel" aria-label="텍스트 입력">
 <div class="field-head"><label class="field-label" for="source">텍스트 입력</label><span class="count" id="count">0 characters</span></div>
 <textarea id="source" placeholder="변환할 문장을 입력하세요." spellcheck="false"></textarea>
-<div class="actions"><span class="hint"></span><button class="btn" id="clear">지우기</button></div>
+<div class="actions"><div class="text-actions"><button class="btn" id="uppercase">일괄 대문자 변경</button><button class="btn" id="lowercase">일괄 소문자 변경</button></div><button class="btn" id="clear">지우기</button></div>
 </section>
 <section class="panel effect-panel" aria-label="텍스트 효과 선택">
 <div class="field-head"><span class="field-label">텍스트 효과 선택</span></div>
@@ -402,6 +402,8 @@ async function copyText(value){
 }
 source.addEventListener("input",()=>{renderEffects();updateInputInfo();});
 document.getElementById("clear").addEventListener("click",()=>{source.value="";renderEffects();updateInputInfo();source.focus();});
+document.getElementById("uppercase").addEventListener("click",()=>{source.value=source.value.toUpperCase();source.dispatchEvent(new Event("input"));source.focus();});
+document.getElementById("lowercase").addEventListener("click",()=>{source.value=source.value.toLowerCase();source.dispatchEvent(new Event("input"));source.focus();});
 document.getElementById("convertText").addEventListener("click",convertIntoOutput);
 document.getElementById("copyResult").addEventListener("click",()=>{if(mainOutput.value)copyText(mainOutput.value);});
 document.getElementById("symbolOptions").addEventListener("click",e=>{
