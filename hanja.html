@@ -41,8 +41,7 @@ const source=document.getElementById("source");
 const results=document.getElementById("results");
 const count=document.getElementById("count");
 const presets=[
-  {name:"UTF-8 → Shift_JIS",label:"일본어 인코딩 오류",encoding:"shift_jis"},
-  {name:"UTF-8 → EUC-JP",label:"일본어 구형 인코딩 오류",encoding:"euc-jp"}
+  {name:"UTF-8 → Shift_JIS",label:"일본어 인코딩 오류",encoding:"shift_jis"}
 ];
 function mojibake(value,encoding){
   const bytes=new TextEncoder().encode(value);
