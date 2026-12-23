@@ -1,4 +1,4 @@
-export const THEMES=[
+export const THEMES: [string,string,(r:UnicodeRecord)=>boolean][] = [
  ["✩","별과 꽃",r=>/STAR|ASTERISK|FLOWER|BLOSSOM|FLORAL|SPARKLE/.test(r[1])||inRange(r[0],0x2605,0x273f)],
  ["✂","물체",r=>/SCISSORS|PENCIL|SCISSOR|TELEPHONE|WATCH|CLOCK|UMBRELLA|ENVELOPE|PAPER|BOOK|GEAR|WRENCH|TOOL|BELL|LIGHT BULB|KEY|LOCK|CHAIR|SPOON|FORK|KNIFE/.test(r[1])],
  ["❤","하트",r=>/HEART/.test(r[1])||inRange(r[0],0x2665,0x2665)||inRange(r[0],0x1f490,0x1f49f)],
@@ -63,4 +63,4 @@ export function koreanScript(script:string){return (SCRIPT_KO as Record<string,s
 export function koreanCategory(gc:string){return (({Lu:"대문자",Ll:"소문자",Lt:"제목 문자",Lm:"수식 문자",Lo:"기타 문자",Mn:"비간격 결합 문자",Mc:"간격 결합 문자",Me:"둘러싸는 결합 문자",Nd:"십진 숫자",Nl:"문자형 숫자",No:"기타 숫자",Pc:"연결 문장 부호",Pd:"대시 문장 부호",Ps:"여는 괄호",Pe:"닫는 괄호",Pi:"여는 인용 부호",Pf:"닫는 인용 부호",Po:"기타 문장 부호",Sm:"수학 기호",Sc:"통화 기호",Sk:"수식 기호",So:"기타 기호",Zs:"공백 구분자",Zl:"줄 구분자",Zp:"문단 구분자"} as Record<string,string>)[gc]||"기타 문자");}
 export type UnicodeRecord=[number,string,string,string,string];
 export function glyph(r:UnicodeRecord){return ["Mn","Mc","Me"].includes(r[2])?"◌"+String.fromCodePoint(r[0]):String.fromCodePoint(r[0]);}
-export function matches(r:UnicodeRecord,q:string){if(!q)return true;const [cp,name,gc,block,script]=r,upper=q.toUpperCase(),char=String.fromCodePoint(cp);return name.includes(upper)||hex(cp).includes(upper)||cp.toString(16).toUpperCase()===upper.replace(/^U\\+/,"")||char===q||block.toUpperCase().includes(upper)||script.toUpperCase().includes(upper)||gc.toUpperCase()===upper;}
+export function matches(r:UnicodeRecord,q:string){if(!q)return true;const [cp,name,gc,block,script]=r,upper=q.toUpperCase(),char=String.fromCodePoint(cp);return name.includes(upper)||hex(cp).includes(upper)||cp.toString(16).toUpperCase()===upper.replace(/^U\+/,"")||char===q||block.toUpperCase().includes(upper)||script.toUpperCase().includes(upper)||gc.toUpperCase()===upper;}
