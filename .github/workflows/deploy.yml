@@ -30,7 +30,6 @@ jobs:
         run: npm run build
       - name: Keep existing tool pages and data
         run: |
-          cp english.html hanja.html special.html color.html dist/
           cp unicode-data-*.json dist/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
