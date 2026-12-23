@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f7f5"><meta name="description" content="영문과 숫자를 17가지 유니코드 장식 문자로 변환합니다.">
+<title>코코포리아 꾸미기 올인원 — 영문 변환</title>
+<style>
+:root{color-scheme:light;--bg:#f7f7f5;--panel:#fff;--ink:#20211f;--muted:#858780;--line:#e8e8e3;--soft:#f0f0ec;--accent:#252622;--shadow:0 12px 40px #20211f0a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif;line-height:1.55}
+button,textarea{font:inherit}button{cursor:pointer}.wrap{width:min(100% - 40px,980px);margin:auto}
+header{padding:24px 0;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.nav{display:flex;gap:7px}.nav a{font-size:13px;text-decoration:none;color:var(--muted);padding:8px 12px;border-radius:8px}.nav a.active,.nav a:hover{color:var(--ink);background:var(--soft)}
+.brand{font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.brand span{color:var(--muted);font-weight:500}
+main{padding:42px 0 80px}.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-size:clamp(34px,6vw,54px);letter-spacing:-.065em;line-height:1.08;margin:14px 0 15px;font-weight:750}
+.intro{color:var(--muted);font-size:14px;margin:0 0 36px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.input-panel{padding:22px}.field-head,.result-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.field-label{font-size:13px;font-weight:700}.count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+textarea{display:block;width:100%;min-height:145px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:17px;color:var(--ink);outline:none;font-size:16px;line-height:1.7}
+textarea:focus{border-color:#999}.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:15px}.hint{font-size:11px;color:var(--muted)}
+.btn{border:1px solid var(--line);border-radius:9px;padding:9px 14px;background:var(--panel);color:var(--ink);font-size:12px;font-weight:650;transition:.15s}
+.btn:hover{background:var(--soft)}.btn.primary{background:var(--accent);color:white;border-color:var(--accent)}.btn.primary:hover{opacity:.85}
+.results-top{display:flex;justify-content:space-between;align-items:end;margin:45px 0 15px;gap:12px}.results-top h2{font-size:19px;letter-spacing:-.04em;margin:0}.results-top p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.result{padding:16px 17px;min-width:0;cursor:pointer;transition:background .15s,border-color .15s}.result:hover{background:#fafaf8;border-color:#c9c9c2}.result:active{background:var(--soft)}.result-head{margin:0 0 13px}.style-name{font-size:12px;font-weight:700}.number{font-size:10px;color:var(--muted);margin-left:6px;font-weight:500}
+.output{font-size:20px;line-height:1.55;min-height:32px;overflow-wrap:anywhere;white-space:pre-wrap;word-break:break-word;letter-spacing:.01em}
+.result-foot{display:none}
+.empty{padding:36px;text-align:center;color:var(--muted);font-size:13px;grid-column:1/-1}
+footer{display:none}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,12px);opacity:0;background:#252622;color:white;padding:10px 16px;border-radius:30px;font-size:12px;transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:650px){.wrap{width:min(100% - 28px,980px)}header{padding:22px 0}main{padding:45px 0 58px}.grid{grid-template-columns:1fr}.input-panel{padding:15px}.results-top{align-items:center}.hint{max-width:180px}footer{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">코코포리아 꾸미기 올인원</div><nav class="nav"><a href="./index.html">홈</a><a class="active" href="./english.html">영문 변환</a><a href="./hanja.html">한자 깨짐</a><a href="./special.html">특수문자</a><a href="./color.html">색상 코드</a></nav></header>
+<main>
+<section class="panel input-panel" aria-label="텍스트 입력">
+<div class="field-head"><label class="field-label" for="source">텍스트 입력</label><span class="count" id="count">0 characters</span></div>
+<textarea id="source" placeholder="변환할 문장을 입력하세요." spellcheck="false"></textarea>
+<div class="actions"><span class="hint"></span><div><button class="btn" id="clear">지우기</button></div></div>
+</section>
+<div class="results-top"><div><h2>변환 결과</h2></div></div>
+<section class="grid" id="results" aria-live="polite"></section>
+</main>
+
+</div>
+<div class="toast" id="toast" role="status">복사했습니다.</div>
+<script>
+const styles = [
+{name:"두껍고 기울여진 고딕",upper:0x1d63c,lower:0x1d656,digits:0x1d7ec},
+{name:"세리프",upper:0x1d400,lower:0x1d41a,digits:0x1d7ce},
+{name:"두껍고 기울여진 세리프",upper:0x1d468,lower:0x1d482},
+{name:"손글씨",letters:{A:"𝒜",B:"ℬ",C:"𝒞",D:"𝒟",E:"ℰ",F:"ℱ",G:"𝒢",H:"ℋ",I:"ℐ",J:"𝒥",K:"𝒦",L:"ℒ",M:"ℳ",N:"𝒩",O:"𝒪",P:"𝒫",Q:"𝒬",R:"ℛ",S:"𝒮",T:"𝒯",U:"𝒰",V:"𝒱",W:"𝒲",X:"𝒳",Y:"𝒴",Z:"ℨ",a:"𝒶",b:"𝒷",c:"𝒸",d:"𝒹",e:"ℯ",f:"𝒻",g:"ℊ",h:"𝒽",i:"𝒾",j:"𝒿",k:"𝓀",l:"𝓁",m:"𝓂",n:"𝓃",o:"ℴ",p:"𝓅",q:"𝓆",r:"𝓇",s:"𝓈",t:"𝓉",u:"𝓊",v:"𝓋",w:"𝓌",x:"𝓍",y:"𝓎",z:"𝓏"}},
+{name:"원",upper:0x24b6,lower:0x24d0,digits:0x2776,numberOffset:0},
+{name:"사각형",upper:0x1f130,lower:0x1f130},
+{name:"외곽선",upper:0x1d538,lower:0x1d552,digits:0x1d7d8},
+{name:"위첨자",letters:{a:"ᵃ",b:"ᵇ",c:"ᶜ",d:"ᵈ",e:"ᵉ",f:"ᶠ",g:"ᵍ",h:"ʰ",i:"ⁱ",j:"ʲ",k:"ᵏ",l:"ˡ",m:"ᵐ",n:"ⁿ",o:"ᵒ",p:"ᵖ",r:"ʳ",s:"ˢ",t:"ᵗ",u:"ᵘ",v:"ᵛ",w:"ʷ",x:"ˣ",y:"ʸ",z:"ᶻ"},digits:0x2070},
+{name:"아래첨자",letters:{a:"ₐ",e:"ₑ",h:"ₕ",i:"ᵢ",j:"ⱼ",k:"ₖ",l:"ₗ",m:"ₘ",n:"ₙ",o:"ₒ",p:"ₚ",r:"ᵣ",s:"ₛ",t:"ₜ",u:"ᵤ",v:"ᵥ",x:"ₓ"},digits:0x2080},
+{name:"페스티벌",letters:{a:"𐌀",b:"𐌁",c:"𐌂",d:"𐌃",e:"𐌄",f:"𐌅",g:"𐌆",h:"𐌇",i:"𐌉",j:"𐌉",k:"𐌊",l:"𐌋",m:"𐌌",n:"𐌍",o:"𐌏",p:"𐌐",q:"𐌒",r:"𐌓",s:"𐌔",t:"𐌕",u:"𐌖",v:"𐌖",w:"𐌖",x:"𐌗",y:"𐌙",z:"𐌆"}},
+{name:"가는 고딕",upper:0x1d5a0,lower:0x1d5ba,digits:0x1d7e2},
+{name:"굵은 고딕",upper:0x1d5d4,lower:0x1d5ee,digits:0x1d7ec},
+{name:"기울어진 고딕",upper:0x1d608,lower:0x1d622,digits:0x1d7e2},
+{name:"기울어진 세리프",upper:0x1d434,lower:0x1d44e},
+{name:"고정폭",upper:0x1d670,lower:0x1d68a,digits:0x1d7f6},
+{name:"테두리 원문자",upper:0x24b6,lower:0x24d0,digits:0x2460},
+{name:"전각 영문·숫자",upper:0xff21,lower:0xff41,digits:0xff10}
+];
+const superscriptDigits={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+const subscriptDigits={"0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅","6":"₆","7":"₇","8":"₈","9":"₉"};
+function convert(text,style){
+ return Array.from(text).map(ch=>{
+  const code=ch.codePointAt(0);
+  if(ch>="A"&&ch<="Z"){
+   if(style.letters&&style.letters[ch])return style.letters[ch];
+   const k=ch.toLowerCase(); if(style.letters&&style.letters[k])return style.letters[k];
+   if(style.upper!==undefined)return String.fromCodePoint(style.upper+code-65);
+  }
+  if(ch>="a"&&ch<="z"){
+   if(style.letters&&style.letters[ch])return style.letters[ch];
+   if(style.lower!==undefined)return String.fromCodePoint(style.lower+code-97);
+  }
+  if(ch>="0"&&ch<="9"){
+   if(style===styles[7])return superscriptDigits[ch];
+   if(style===styles[8])return subscriptDigits[ch];
+   if(style.name==="원")return ch==="0"?"⓿":String.fromCodePoint(0x2776+Number(ch)-1);
+   if(style.name==="테두리 원문자")return ch==="0"?"⓪":String.fromCodePoint(0x2460+Number(ch)-1);
+   if(style.digits!==undefined)return String.fromCodePoint(style.digits+Number(ch));
+  }
+  return ch;
+ }).join("");
+}
+const source=document.getElementById("source"), results=document.getElementById("results"), count=document.getElementById("count");
+function render(){
+ const value=source.value;count.textContent=Array.from(value).length+" characters";
+ results.innerHTML="";
+ if(!value){results.innerHTML='<div class="panel empty">텍스트를 입력하면 이곳에 변환 결과가 표시됩니다.</div>';return;}
+ styles.forEach((style,i)=>{
+  const card=document.createElement("article");card.className="panel result";
+  const head=document.createElement("div");head.className="result-head";
+  const name=document.createElement("div");name.className="style-name";name.textContent=style.name;
+  const num=document.createElement("span");num.className="number";num.textContent=String(i+1).padStart(2,"0");name.append(num);
+  head.append(name);
+  const output=document.createElement("div");output.className="output";output.textContent=convert(value,style);
+  card.setAttribute("role","button");card.setAttribute("tabindex","0");card.setAttribute("aria-label",style.name+" 결과 복사");
+  card.addEventListener("click",()=>copyText(output.textContent));
+  card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();copyText(output.textContent);}});
+  card.append(head,output);results.append(card);
+ });
+}
+let toastTimer;
+async function copyText(value){
+ try{await navigator.clipboard.writeText(value);}catch(e){const t=document.createElement("textarea");t.value=value;document.body.append(t);t.select();document.execCommand("copy");t.remove();}
+ const toast=document.getElementById("toast");toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),1500);
+}
+source.addEventListener("input",render);
+document.getElementById("clear").addEventListener("click",()=>{source.value="";render();source.focus();});
+render();
+</script>
+</body></html>
