@@ -76,8 +76,8 @@ function renderChats(){
  renderPreview();
 }
 function renderPreview(){
- const dark=["#424242","#2a2a2a"].includes(bg.value.toLowerCase()),previewBg=dark?bg.value:"#2a2a2a",messageColor=contrastColor(bg.value);
- chatPreview.style.background=previewBg;chatPreview.replaceChildren();
+ const messageColor=contrastColor(bg.value);
+ chatPreview.style.background=bg.value;chatPreview.replaceChildren();
  chats.forEach(chat=>{
   const row=document.createElement("div");row.className="preview-chat";
   const avatar=document.createElement("div");avatar.className="preview-avatar";
