@@ -16,7 +16,7 @@ h1{font-size:clamp(34px,6vw,54px);letter-spacing:-.065em;line-height:1.08;margin
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
 .input-panel{padding:18px;min-height:0}.field-head,.result-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 .workspace{display:grid;grid-template-columns:minmax(280px,.82fr) minmax(0,1.18fr);gap:14px;align-items:stretch}
-.left-tools{display:grid;grid-template-rows:minmax(120px,1fr) minmax(480px,4fr);gap:14px;min-height:620px}
+.left-tools{display:grid;grid-template-rows:150px minmax(480px,4fr);gap:14px;min-height:644px}
 .input-panel textarea{min-height:0;height:calc(100% - 72px);resize:none}
 .effect-panel{padding:18px;min-height:0;overflow:auto}
 .effect-list{display:grid;grid-template-columns:1fr;gap:11px}
@@ -24,13 +24,13 @@ h1{font-size:clamp(34px,6vw,54px);letter-spacing:-.065em;line-height:1.08;margin
 .effect-option:hover{background:var(--soft)}
 .effect-option.active{background:var(--accent);color:#fff;border-color:var(--accent)}
 .output-panel{padding:20px;min-height:620px;display:flex;flex-direction:column}
-.output-panel .output{font-size:clamp(20px,2.2vw,28px);flex:1;min-height:220px;padding:20px 4px;white-space:pre-wrap}
-.output-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.output-panel .output{display:block;width:100%;font-size:clamp(20px,2.2vw,28px);flex:1;min-height:220px;padding:20px 4px;white-space:pre-wrap;resize:vertical;border:0;border-radius:0;background:transparent;line-height:1.6;overflow-wrap:anywhere}
+.output-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:14px;flex-wrap:wrap}
 .symbol-panel{margin:0 0 14px;padding:16px 18px;display:block}.symbol-panel .field-head{margin-bottom:12px}.symbol-options{display:flex;gap:8px;flex-wrap:wrap;max-height:190px;overflow:auto}.symbol-option{min-width:38px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;font-size:19px;padding:5px 9px}
 .symbol-options{display:flex;gap:7px;flex-wrap:wrap}
 .symbol-option{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:7px 11px;color:var(--ink);font-size:13px}
 .symbol-option.active{background:var(--soft);border-color:var(--ink)}
-@media(max-width:760px){.workspace{grid-template-columns:1fr}.left-tools{grid-template-rows:minmax(210px,1fr) minmax(300px,4fr);min-height:580px}.output-panel{min-height:360px}.input-panel textarea{height:calc(100% - 72px);min-height:110px}.effect-list{grid-template-columns:1fr}}
+@media(max-width:760px){.workspace{grid-template-columns:1fr}.left-tools{grid-template-rows:170px minmax(300px,4fr);min-height:500px}.output-panel{min-height:360px}.input-panel textarea{height:calc(100% - 72px);min-height:55px}.effect-list{grid-template-columns:1fr}}
 .field-label{font-size:13px;font-weight:700}.count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 textarea{display:block;width:100%;min-height:145px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:17px;color:var(--ink);outline:none;font-size:16px;line-height:1.7}
 textarea:focus{border-color:#999}.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:15px}.hint{font-size:11px;color:var(--muted)}
@@ -305,8 +305,8 @@ footer{display:none}
 </div>
 <section class="panel output-panel" aria-label="결과 출력">
 <div class="result-head"><span class="field-label">변환 결과</span><span class="count" id="selectedStyleName">두껍고 기울여진 고딕</span></div>
-<div class="output" id="mainOutput" aria-live="polite">텍스트를 입력하면 결과가 표시됩니다.</div>
-<div class="output-tools"><span class="hint">결과를 복사할 수 있습니다.</span><button class="btn primary" id="copyResult">결과 복사</button></div>
+<textarea class="output" id="mainOutput" aria-label="변환 결과 편집" placeholder="변환 버튼을 누르면 결과가 여기에 입력됩니다."></textarea>
+<div class="output-tools"><span class="hint">변환 후 이 창에서 결과를 직접 수정할 수 있습니다.</span><div style="display:flex;gap:8px"><button class="btn primary" id="convertText">변환</button><button class="btn" id="copyResult">결과 복사</button></div></div>
 </section>
 </section>
 
@@ -382,30 +382,34 @@ function renderEffects(){
   const preview=document.createElement("span");preview.className="effect-option-preview";
   preview.textContent=sourceText?wrapSymbol(convert(sourceText,style)):"미리보기";
   button.append(name,preview);
-  button.addEventListener("click",()=>{selectedStyleIndex=i;renderEffects();renderOutput();});
+  button.addEventListener("click",()=>{selectedStyleIndex=i;renderEffects();selectedStyleName.textContent=style.name;});
   effectList.append(button);
  });
 }
-function renderOutput(){
- const value=source.value;count.textContent=Array.from(value).length+" characters";
- const style=styles[selectedStyleIndex];
- selectedStyleName.textContent=style.name;
- mainOutput.textContent=value?wrapSymbol(convert(value,style)):"텍스트를 입력하면 결과가 표시됩니다.";
+function updateInputInfo(){
+ count.textContent=Array.from(source.value).length+" characters";
+ selectedStyleName.textContent=styles[selectedStyleIndex].name;
+}
+function convertIntoOutput(){
+ const value=source.value;
+ if(!value.trim())return;
+ mainOutput.value=wrapSymbol(convert(value,styles[selectedStyleIndex]));
 }
 let toastTimer;
 async function copyText(value){
  try{await navigator.clipboard.writeText(value);}catch(e){const t=document.createElement("textarea");t.value=value;document.body.append(t);t.select();document.execCommand("copy");t.remove();}
  const toast=document.getElementById("toast");toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),1500);
 }
-source.addEventListener("input",()=>{renderEffects();renderOutput();});
-document.getElementById("clear").addEventListener("click",()=>{source.value="";renderEffects();renderOutput();source.focus();});
-document.getElementById("copyResult").addEventListener("click",()=>{if(source.value)copyText(mainOutput.textContent);});
+source.addEventListener("input",()=>{renderEffects();updateInputInfo();});
+document.getElementById("clear").addEventListener("click",()=>{source.value="";renderEffects();updateInputInfo();source.focus();});
+document.getElementById("convertText").addEventListener("click",convertIntoOutput);
+document.getElementById("copyResult").addEventListener("click",()=>{if(mainOutput.value)copyText(mainOutput.value);});
 document.getElementById("symbolOptions").addEventListener("click",e=>{
  const button=e.target.closest("button[data-symbol]");if(!button)return;
  selectedSymbol=button.dataset.symbol;
  document.querySelectorAll(".symbol-option").forEach(item=>item.classList.toggle("active",item===button));
- renderEffects();renderOutput();
+ renderEffects();updateInputInfo();
 });
-renderEffects();renderOutput();
+renderEffects();updateInputInfo();
 </script>
 </body></html>
