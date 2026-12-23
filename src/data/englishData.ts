@@ -1,5 +1,5 @@
 export type TextStyle = {name:string; upper?:number; lower?:number; digits?:number; letters?:Record<string,string>; numberOffset?:number};
-export const styles = [
+export const styles: TextStyle[] = [
 {name:"두껍고 기울여진 고딕",upper:0x1d63c,lower:0x1d656,digits:0x1d7ec},
 {name:"세리프",upper:0x1d400,lower:0x1d41a,digits:0x1d7ce},
 {name:"두껍고 기울여진 세리프",upper:0x1d468,lower:0x1d482},
