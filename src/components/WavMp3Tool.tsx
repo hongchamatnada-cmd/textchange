@@ -44,18 +44,18 @@ export default function WavMp3Tool(){
    const channels=audio.numberOfChannels===1?1:2;
    const left=audio.getChannelData(0),right=channels===2?audio.getChannelData(1):undefined;
    const encoder=new Encoder(channels,audio.sampleRate,bitrate);
-   const chunks:Uint8Array[]=[];
+   const chunks:ArrayBuffer[]=[];
    setStatus("MP3로 변환하고 있습니다…");
    const block=1152*32;
    for(let i=0;i<audio.length;i+=block){
     if(id!==runId.current)return;
     const end=Math.min(i+block,audio.length);
     const encoded=encoder.encodeBuffer(pcm(left,i,end),right?pcm(right,i,end):undefined);
-    if(encoded.length)chunks.push(new Uint8Array(encoded));
+    if(encoded.length)chunks.push(Uint8Array.from(encoded).buffer as ArrayBuffer);
     setProgress(Math.round(end/audio.length*100));
     await pause();
    }
-   const tail=encoder.flush();if(tail.length)chunks.push(new Uint8Array(tail));
+   const tail=encoder.flush();if(tail.length)chunks.push(Uint8Array.from(tail).buffer as ArrayBuffer);
    if(id!==runId.current)return;
    const blob=new Blob(chunks,{type:"audio/mpeg"});const url=URL.createObjectURL(blob);urlRef.current=url;
    setResult({url,name:file.name.replace(/\.wav$/i,"")+".mp3",size:blob.size});setStatus("변환이 완료되었습니다.");
