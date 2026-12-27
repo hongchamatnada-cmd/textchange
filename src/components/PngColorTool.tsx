@@ -36,12 +36,15 @@ export default function PngColorTool(){
  };
  useEffect(()=>{
   const canvas=output.current;
-  if(!source||!canvas)return;
+  const before=original.current;
+  if(!source||!canvas||!before)return;
   const w=source.naturalWidth,h=source.naturalHeight;
   const ctx=canvas.getContext("2d");
   if(!ctx)return;
   try{
    canvas.width=w;canvas.height=h;
+   before.width=w;before.height=h;
+   before.getContext("2d")?.drawImage(source,0,0);
    ctx.drawImage(source,0,0);
    const image=ctx.getImageData(0,0,w,h);
    const data=image.data,a=rgb(first),b=rgb(last);
@@ -75,7 +78,7 @@ export default function PngColorTool(){
   <section className="tool-panel png-preview">
    <div className="panel-heading"><b>미리보기</b><span>색상 변경 즉시 반영</span></div>
    <div className="png-preview-grid">
-    <div><b>원본</b><div className="png-image-stage">{source?<img src={source.src} alt="원본 PNG"/>:<span>원본 이미지</span>}<canvas ref={original} hidden/></div></div>
+    <div><b>원본</b><div className="png-image-stage"><canvas ref={original} style={{display:source?"block":"none"}}/>{!source&&<span>원본 이미지</span>}</div></div>
     <div><b>변경 결과</b><div className="png-image-stage"><canvas ref={output} style={{display:source?"block":"none"}}/>{!source&&<span>변경된 이미지</span>}</div></div>
    </div>
    <p className="muted-note">불투명한 픽셀의 색상을 교체하며, 원본의 투명도는 유지합니다.</p>
